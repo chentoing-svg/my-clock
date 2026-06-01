@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>課程報價試算器</title>
+  <!-- 載入 Noto Sans TC 字型 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <style>
+    /* 全域樣式設定 */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f5f3ee;
+      color: #333333;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    /* 主容器 */
+    .calculator-container {
+      background-color: #ffffff;
+      width: 100%;
+      max-width: 500px;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+    }
+
+    /* 標題樣式 */
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #6b7fa3;
+      text-align: center;
+      margin-bottom: 24px;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    h1::before, h1::after {
+      content: "";
+      display: inline-block;
+      width: 24px;
+      height: 2px;
+      background-color: #6b7fa3;
+      opacity: 0.5;
+    }
+
+    /* 表單區塊 */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: #555555;
+      font-size: 15px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1.5px solid #e0dbd3;
+      border-radius: 8px;
+      font-size: 16px;
+      font-family: inherit;
+      color: #333;
+      background-color: #faf9f6;
+      transition: all 0.25s ease;
+      -moz-appearance: textfield; /* 移除 Firefox 火狐的上下箭頭 */
+    }
+
+    /* 移除 Chrome, Safari 的上下微調按鈕 */
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #6b7fa3;
+      background-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(107, 127, 163, 0.15);
+    }
+
+    .unit {
+      position: absolute;
+      right: 16px;
+      color: #888888;
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    /* 帶有單位的輸入框內邊距微調，避免文字重疊 */
+    input.has-unit {
+      padding-right: 48px;
+    }
+
+    /* 警告提示 */
+    .warning-message {
+      display: none;
+      background-color: #fff1f0;
+      border: 1px solid #ffa39e;
+      color: #cf1322;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-top: -12px;
+      margin-bottom: 20px;
+      align-items: center;
+      gap: 6px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    /* 計算結果區域 */
+    .result-section {
+      margin-top: 28px;
+      border-top: 2px dashed #e0dbd3;
+      padding-top: 20px;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 15px;
+      color: #666666;
+    }
+
+    .result-row.total-row {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid #f0ece3;
+      font-weight: 700;
+      align-items: baseline;
+    }
+
+    .total-label {
+      color: #333333;
+      font-size: 18px;
+    }
+
+    .total-amount-wrapper {
+      text-align: right;
+    }
+
+    .total-currency {
+      font-size: 18px;
+      color: #6b7fa3;
+      margin-right: 4px;
+    }
+
+    .total-amount {
+      font-size: 32px;
+      color: #6b7fa3;
+      line-height: 1;
+    }
+
+    /* 動畫效果 */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 頁尾微型設計 */
+    .footer {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 12px;
+      color: #aaaaaa;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="calculator-container">
+    <h1>課程報價試算器</h1>
+    
+    <!-- 輸入欄位 1：學員人數 -->
+    <div class="form-group">
+      <label for="students">學員人數</label>
+      <div class="input-wrapper">
+        <input type="number" id="students" class="has-unit" min="0" placeholder="請輸入學員人數" value="10">
+        <span class="unit">人</span>
+      </div>
+    </div>
+
+    <!-- 輸入欄位 2：上課時數 -->
+    <div class="form-group">
+      <label for="hours">上課時數</label>
+      <div class="input-wrapper">
+        <input type="number" id="hours" class="has-unit" min="0" step="0.5" placeholder="請輸入總時數" value="16">
+        <span class="unit">小時</span>
+      </div>
+    </div>
+
+    <!-- 輸入欄位 3：每小時單價 -->
+    <div class="form-group">
+      <label for="hourlyRate">每小時單價 (NT$)</label>
+      <div class="input-wrapper">
+        <input type="number" id="hourlyRate" class="has-unit" min="0" placeholder="請輸入每小時費用" value="2500">
+        <span class="unit">元</span>
+      </div>
+    </div>
+
+    <!-- 輸入欄位 4：折扣率 -->
+    <div class="form-group">
+      <label for="discountRate">折扣率 (%)</label>
+      <div class="input-wrapper">
+        <input type="number" id="discountRate" class="has-unit" min="0" max="100" step="0.5" placeholder="請輸入折讓比率" value="10">
+        <span class="unit">%</span>
+      </div>
+    </div>
+
+    <!-- 折扣率過高警告 -->
+    <div id="discountWarning" class="warning-message">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span>折扣率過高，請確認</span>
+    </div>
+
+    <!-- 輸出顯示區域 -->
+    <div class="result-section">
+      <!-- 小計 -->
+      <div class="result-row">
+        <span>小計</span>
+        <span>NT$ <span id="subtotal">0</span></span>
+      </div>
+      
+      <!-- 折扣金額 -->
+      <div class="result-row">
+        <span>折扣金額 (<span id="discountPercentLabel">0</span>%)</span>
+        <span>- NT$ <span id="discountAmount">0</span></span>
+      </div>
+      
+      <!-- 總計 (放大強調) -->
+      <div class="result-row total-row">
+        <span class="total-label">總計金額</span>
+        <div class="total-amount-wrapper">
+          <span class="total-currency">NT$</span>
+          <span id="total" class="total-amount">0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      隨打即算 • 自動千分位轉換
+    </div>
+  </div>
+
+  <script>
+    // 取得所有 DOM 元素
+    const studentsInput = document.getElementById('students');
+    const hoursInput = document.getElementById('hours');
+    const hourlyRateInput = document.getElementById('hourlyRate');
+    const discountRateInput = document.getElementById('discountRate');
+    
+    const discountWarning = document.getElementById('discountWarning');
+    const subtotalText = document.getElementById('subtotal');
+    const discountPercentLabel = document.getElementById('discountPercentLabel');
+    const discountAmountText = document.getElementById('discountAmount');
+    const totalText = document.getElementById('total');
+
+    // 核心計算與畫面更新函式
+    function calculateQuote() {
+      // 讀取輸入值，非數字或空白或負值，一律視為 0
+      let students = parseFloat(studentsInput.value);
+      if (isNaN(students) || students < 0) students = 0;
+
+      let hours = parseFloat(hoursInput.value);
+      if (isNaN(hours) || hours < 0) hours = 0;
+
+      let hourlyRate = parseFloat(hourlyRateInput.value);
+      if (isNaN(hourlyRate) || hourlyRate < 0) hourlyRate = 0;
+
+      let discountRate = parseFloat(discountRateInput.value);
+      if (isNaN(discountRate) || discountRate < 0) discountRate = 0;
+
+      // 1. 折扣率超過 30% 驗證與提示
+      if (discountRate > 30) {
+        discountWarning.style.display = 'flex';
+      } else {
+        discountWarning.style.display = 'none';
+      }
+
+      // 2. 進行數學運算
+      const subtotal = students * hours * hourlyRate;
+      const discountAmount = Math.round(subtotal * (discountRate / 100)); // 四捨五入至整數
+      const total = Math.max(0, subtotal - discountAmount); // 確保總計不為負數
+
+      // 3. 渲染到畫面上並格式化為台幣千分位
+      subtotalText.textContent = subtotal.toLocaleString('zh-TW');
+      discountPercentLabel.textContent = discountRate;
+      discountAmountText.textContent = discountAmount.toLocaleString('zh-TW');
+      totalText.textContent = total.toLocaleString('zh-TW');
+    }
+
+    // 為所有輸入框綁定事件處理器，實現隨打即算 (input 事件效能與即時性極佳)
+    [studentsInput, hoursInput, hourlyRateInput, discountRateInput].forEach(input => {
+      input.addEventListener('input', calculateQuote);
+    });
+
+    // 頁面初次載入時先執行一次計算
+    window.addEventListener('DOMContentLoaded', calculateQuote);
+  </script>
+</body>
+</html>
